@@ -77,3 +77,36 @@
         text-decoration: underline;
     }
 }
+
+.list-item-accessiblity {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 1rem 0;
+    border-bottom: 1px solid #b1b4b6;
+
+    .link-accessiblity {
+        padding: 1.5rem 2rem 0 0;
+        grid-column: 1;
+        grid-row: 1;
+        color: #1d70b8;
+        font-weight: 700;
+
+        &::before {
+            top: 80%;
+        }
+
+        &::after {
+            top: 80%;           
+        }
+    }        
+
+    .label-accessiblity {
+        font-size: 16px;
+        color: #505a5f;
+        grid-column: 1;
+        grid-row: 2;
+        margin: 0.5rem 0 0;
+        font-weight: 400;
+    }
+}
