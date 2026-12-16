@@ -97,16 +97,27 @@
         }
 
         &::after {
-            top: 80%;           
+            top: 80%;
         }
-    }        
+
+        &:focus {
+            box-shadow: none;
+            outline: none;
+        }
+
+        &:focus + .label-accessiblity {
+            color: var(--govuk-focus-text-colour, #0b0c0c);
+            background-color: var(--govuk-focus-colour, #ffdd00);
+            box-shadow: 0 -2px var(--govuk-focus-colour, #ffdd00), 0 4px var(--govuk-focus-text-colour, #0b0c0c);
+        }
+    }
 
     .label-accessiblity {
         font-size: 16px;
         color: #505a5f;
         grid-column: 1;
         grid-row: 2;
-        margin: 0.5rem 0 0;
+        padding: 0.5rem 0 0;
         font-weight: 400;
     }
 }
