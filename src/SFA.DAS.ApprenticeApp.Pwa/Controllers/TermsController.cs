@@ -43,8 +43,16 @@ public class TermsController : Controller
             return RedirectToAction("Error", "Account");
         }
 
-        // update apprentice log in time
-        //await _client.UpdateApprentice(new Guid(apprenticeId), new JsonPatchDocument<Apprentice>().Replace(x => x.AppLastLoggedIn, DateTime.Now));
+        // update apprentice log in time (feeds ApprenticeAppLogins via a trigger in the accounts DB).
+        // Never let a failure here stop the apprentice getting into the app.
+        try
+        {
+            await _client.UpdateApprentice(apprenticeGuid, new JsonPatchDocument<Apprentice>().Replace(x => x.AppLastLoggedIn, DateTime.UtcNow));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to update AppLastLoggedIn for apprentice {ApprenticeId}", apprenticeGuid);
+        }
 
         if (!string.IsNullOrEmpty(apprenticeId))
         {
