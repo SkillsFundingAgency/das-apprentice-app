@@ -43,9 +43,6 @@ public class TermsController : Controller
             return RedirectToAction("Error", "Account");
         }
 
-        // update apprentice log in time
-        //await _client.UpdateApprentice(new Guid(apprenticeId), new JsonPatchDocument<Apprentice>().Replace(x => x.AppLastLoggedIn, DateTime.Now));
-
         if (!string.IsNullOrEmpty(apprenticeId))
         {
             var termsAccepted = Claims.GetClaim(HttpContext, Constants.TermsAcceptedClaimKey);
