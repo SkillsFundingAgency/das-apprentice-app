@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using SFA.DAS.ApprenticeApp.Application;
 using SFA.DAS.ApprenticeApp.Domain.Interfaces;
@@ -55,6 +56,8 @@ namespace SFA.DAS.ApprenticeApp.Pwa.Controllers
             {
                 return RedirectToAction("AccountNotFound", "Account");
             }
+
+            await RecordAppLogin(apprenticeId);
 
             try
             {
@@ -158,6 +161,8 @@ namespace SFA.DAS.ApprenticeApp.Pwa.Controllers
                 {
                     return RedirectToAction("AccountNotFound", "Account");
                 }
+
+                await RecordAppLogin(Guid.Parse(apprenticeId));
                 
                 // Check terms
                 if (apprenticeDetails.Apprentice.TermsOfUseAccepted == false) return RedirectToAction("Index", "Terms");
@@ -225,6 +230,23 @@ namespace SFA.DAS.ApprenticeApp.Pwa.Controllers
             };
             
             return RedirectToAction("Index", "Terms");
+        }
+
+        /// <summary>
+        /// Records the apprentice's app login time (AppLastLoggedIn). A trigger in the accounts DB
+        /// adds a row to ApprenticeAppLogins each time it changes. Called once per sign-in, whether
+        /// or not the terms have been accepted. A failure here must never stop the apprentice signing in.
+        /// </summary>
+        private async Task RecordAppLogin(Guid apprenticeId)
+        {
+            try
+            {
+                await _client.UpdateApprentice(apprenticeId, new JsonPatchDocument<Apprentice>().Replace(x => x.AppLastLoggedIn, DateTime.UtcNow));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to update AppLastLoggedIn for apprentice {ApprenticeId}", apprenticeId);
+            }
         }
 
         [HttpGet]
